@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FixGG Prototyp-Abgabe</title>
+<meta name="claude:search" content="Abgabeübersicht zu einem klickbaren Web-App-Prototyp, der Lösungen für Fehlercodes aus Gaming und Streaming sammelt und von der Community bewerten lässt. Zeigt den Testpfad in neun Stationen, alle Screens mit Erläuterungen, die UI-Zustände und die angewendeten Gestaltungsprinzipien, dazu eine Testaufgabe mit Beobachtungsbogen. Helles Dokument mit dunklem Kopfbereich und vergrößerbaren Screenshots; ähnlich einem Design-Review oder Usability-Testplan.">
+<style>
+/* VOICE work: Abgabe für die Vorlesung, ruhig und genau, schnell zu überblicken
+   IDEA ein User-Flow-Blatt aus einem Design-Review: ein Pfad, seine Stationen, die Screens dazu
+   PICTURE die Route der Testaufgabe: neun Screens als Stationen in vier Phasen auf dem dunklen Grund der App
+   COLOUR Weiß und Tinte; App-Dunkel #0f1115 im Kopf und in den Bildrahmen; Mint führt, Gelb für Sterne, Koralle für Codes
+   TYPE Chakra Petch 700 für Titel wie in der App, Inter für Text, JetBrains Mono für Codes
+   LAYOUT Laptop: Titel links, Eckdaten rechts, Route über die volle Breite; Handy: gestapelt, Route senkrecht */
+@font-face{font-family:Inter;font-weight:400;font-display:swap;src:url(fonts/inter-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:Inter;font-weight:600;font-display:swap;src:url(fonts/inter-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:Inter;font-weight:700;font-display:swap;src:url(fonts/inter-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Chakra Petch';font-weight:600;font-display:swap;src:url(fonts/chakra-petch-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Chakra Petch';font-weight:700;font-display:swap;src:url(fonts/chakra-petch-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'JetBrains Mono';font-weight:700;font-display:swap;src:url(fonts/jetbrains-mono-latin-700-normal.woff2) format('woff2')}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#111317);--ink:light-dark(#121417,#e8eaee);--mut:light-dark(#555c67,#a3aab6);--line:light-dark(#e1e4e9,#2a2f37);--panel:light-dark(#f4f6f8,#181b21);--mint:light-dark(#087d4c,#3ee08f);--onmint:light-dark(#fff,#06140d);--amber:light-dark(#9a6400,#ffc53d);--coral:light-dark(#c0392b,#ff7a6b);--app:#0f1115;--disp:'Chakra Petch',system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+img{max-width:100%}
+h1,h2,h3,h4{margin:0;text-wrap:balance}
+h1{font:700 clamp(34px,4.6vw,54px)/1.05 var(--disp);letter-spacing:-.02em;margin-bottom:20px}
+h2{font:700 clamp(26px,3vw,36px)/1.1 var(--disp);letter-spacing:-.015em}
+h3{font:600 20px/1.25 var(--disp);margin-bottom:8px}
+h4{font:700 15px/1.3 Inter,system-ui,sans-serif;margin:18px 0 4px}
+p{margin:0 0 12px}
+ul,ol{margin:0;padding-left:20px}
+li{margin:6px 0}
+a{color:var(--mint);text-underline-offset:2px}
+a:focus-visible,button:focus-visible{outline:3px solid var(--mint);outline-offset:3px}
+code{font:700 .9em var(--mono);color:var(--coral);white-space:nowrap}
+.mut{color:var(--mut)}
+.small{font-size:14px}
+.nw{white-space:nowrap}
+.scroll{overflow-x:auto}
+.band{padding-block:clamp(40px,5vw,72px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));border-top:1px solid var(--line)}
+.wrap{max-width:1240px;margin-inline:auto}
+.sec-head{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:10px 48px;align-items:end;margin-bottom:32px}
+.sec-head p{margin:0;max-width:62ch;color:var(--mut)}
+
+/* Kopf und Route */
+.hero{--h-bg:#0f1115;--h-ink:#e9ecf1;--h-mut:#9ea6b4;--h-line:#272c35;--h-panel:#161a21;--h-mint:#3ee08f;--h-amber:#ffc53d;--h-coral:#ff7a6b;--pad:16px;--th:74px;background:var(--h-bg);color:var(--h-ink);border-top:0;padding-top:18px}
+.hero code{color:var(--h-coral)}
+.hero a:focus-visible{outline-color:var(--h-mint)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:24px;margin-bottom:clamp(28px,4vw,52px)}
+.brand{display:inline-flex;align-items:center;gap:10px;font:700 22px var(--disp);color:var(--h-ink);text-decoration:none;flex:none}
+.logo{display:grid;place-items:center;width:34px;height:34px;border-radius:9px;background:var(--h-mint);color:#06140d}
+.top nav{display:flex;gap:20px;overflow-x:auto;white-space:nowrap}
+.top nav a{flex:none;color:var(--h-mut);text-decoration:none;font-size:14px;padding:12px 0}
+.top nav a:hover{color:var(--h-ink)}
+.intro{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:28px 56px;align-items:start}
+.lead{font-size:18px;max-width:60ch;margin:0;color:#c9ced8}
+.facts{margin:0;background:var(--h-panel);border:1px solid var(--h-line);border-radius:12px;padding:4px 20px}
+.facts div{display:grid;grid-template-columns:5.6em minmax(0,1fr);gap:12px;padding:11px 0;border-bottom:1px solid var(--h-line)}
+.facts div:last-child{border:0}
+.facts dt{color:var(--h-mut);font-size:14px;padding-top:2px}
+.facts dd{margin:0}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:10px 16px;border-radius:10px;background:var(--h-mint);color:#06140d;font-weight:700;text-decoration:none}
+.btn:hover{filter:brightness(1.08)}
+.url{display:block;margin-top:8px;font:13px/1.4 ui-monospace,Menlo,Consolas,monospace;color:var(--h-mut);overflow-wrap:anywhere}
+.route{list-style:none;margin:clamp(32px,4vw,52px) 0 0;padding:0;display:grid;grid-template-columns:3fr 2fr 2fr 2fr;gap:10px}
+.phase{position:relative;margin:0;background:var(--h-panel);border:1px solid var(--h-line);border-radius:12px;padding:var(--pad)}
+.phase h3{font:600 14px/20px Inter,system-ui,sans-serif;height:20px;margin:0 0 12px;color:var(--h-mut)}
+.phase ol{position:relative;list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:12px}
+.phase ol::before{content:"";position:absolute;top:calc(var(--th) + 29px);height:2px;background:var(--h-mint);left:17px;right:calc(-1 * var(--pad) - 1px)}
+.phase:not(:first-child) ol::before{left:calc(-1 * var(--pad) - 1px)}
+.phase:last-child ol::before{right:calc((100% - (var(--n) - 1) * 12px) / var(--n) - 17px)}
+.phase:not(:last-child)::after{content:"";position:absolute;left:100%;top:calc(var(--pad) + var(--th) + 61px);width:12px;height:2px;background:var(--h-mint)}
+.st{position:relative;margin:0;display:grid;align-content:start;gap:3px}
+.th{display:block;height:var(--th);border:1px solid var(--h-line);border-radius:6px;overflow:hidden;margin-bottom:10px;background:#000}
+.th:hover{border-color:var(--h-mint)}
+.th img{display:block;width:100%;height:100%;object-fit:cover;object-position:top center}
+.st .n{position:relative;z-index:2;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--h-bg);border:2px solid var(--h-mint);font:700 15px var(--disp);margin-bottom:8px}
+.st.key .n{border-color:var(--h-amber)}
+.st.goal .n{background:var(--h-mint);color:#06140d}
+.st strong{font:600 16px/1.25 var(--disp);hyphens:manual}
+.st span{font-size:14px;line-height:1.4;color:var(--h-mut)}
+.st em{font-style:normal;font-size:14px;line-height:1.4;color:var(--h-amber);margin-top:4px}
+.st.goal em{color:var(--h-mint)}
+.route-cap{margin:14px 0 0;font-size:14px;color:var(--h-mut)}
+@media (max-width:1179px){
+.route{grid-template-columns:repeat(2,minmax(0,1fr))}
+.phase ol{grid-template-columns:minmax(0,1fr);gap:14px}
+.phase ol::before,.phase::after,.th{display:none}
+.st{grid-template-columns:34px minmax(0,1fr);column-gap:12px;row-gap:1px}
+.st .n{grid-row:1/span 3;margin:0}
+.st>:not(.n){grid-column:2}
+.st:not(:last-child)::after{content:"";position:absolute;left:16px;top:34px;bottom:-14px;width:2px;background:var(--h-mint)}
+}
+@media (max-width:899px){.intro{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:599px){.route{grid-template-columns:minmax(0,1fr)}.lead{font-size:17px}.top nav{display:none}}
+
+/* Idee */
+.idea{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:28px 56px;align-items:start}
+.idea h2{margin-bottom:20px}
+.idea h3{margin-top:20px}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line)}
+th{font-size:14px;color:var(--mut);font-weight:600}
+caption{caption-side:top;text-align:left;font-size:14px;color:var(--mut);padding:0 0 8px}
+.feat td:first-child{font-weight:600;width:34%}
+@media (max-width:899px){.idea{grid-template-columns:minmax(0,1fr)}}
+
+/* Screens */
+.shots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px 24px}
+.shots.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.shot{margin:0}
+.zoom{display:block;position:relative;width:100%;padding:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--app);cursor:zoom-in}
+.zoom:hover{border-color:var(--mint)}
+.zoom img{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:contain}
+.free .zoom img{aspect-ratio:auto}
+.phone .zoom img{aspect-ratio:390/844}
+.shot figcaption{margin-top:12px;font-size:15px;line-height:1.5;color:var(--mut)}
+.shot figcaption strong{display:block;color:var(--ink);font:600 17px/1.25 var(--disp);margin-bottom:3px}
+.shot figcaption.step{display:grid;grid-template-columns:30px minmax(0,1fr);gap:12px}
+.num{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;border:2px solid var(--mint);font:700 14px var(--disp);color:var(--ink)}
+.num.key{border-color:var(--amber)}
+.num.goal{background:var(--mint);border-color:var(--mint);color:var(--onmint)}
+.mobile{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,3fr);gap:24px 40px;margin-top:48px;padding-top:36px;border-top:1px solid var(--line)}
+.phones{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+.phones figcaption{font-size:14px}
+.phones figcaption strong{font-size:15px}
+@media (max-width:1000px){
+.shots{grid-template-columns:repeat(2,minmax(0,1fr))}
+.shots>.shot:last-child:nth-child(odd){grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:center}
+.shots>.shot:last-child:nth-child(odd) figcaption{margin:0}
+}
+@media (max-width:899px){.mobile{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:599px){
+.shots,.shots.two{grid-template-columns:minmax(0,1fr)}
+.shots>.shot:last-child:nth-child(odd){display:block}
+.shots>.shot:last-child:nth-child(odd) figcaption{margin-top:12px}
+.phones{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+/* UI-Zustände */
+.state{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:18px 40px;padding:28px 0;border-top:1px solid var(--line)}
+.state:last-child{padding-bottom:0}
+.state h3 small{font:400 15px Inter,system-ui,sans-serif;color:var(--mut);margin-left:6px}
+.pics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.pics .shot:only-child{grid-column:1/-1}
+.pics figcaption{font-size:14px;margin-top:8px}
+@media (max-width:799px){.state{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:479px){.pics{grid-template-columns:minmax(0,1fr)}}
+
+/* Gestaltung */
+.pgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.pcard{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px 22px}
+.pcard p{color:var(--mut);font-size:15px}
+.wide{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px 44px;align-items:center;margin-top:48px}
+.layers{background:var(--app);color:#e9ecf1;border-radius:12px;padding:16px 18px;display:grid;gap:12px;margin-top:18px}
+.lrow{display:grid;grid-template-columns:4.4em 8.2em minmax(0,1fr) 2.6em;gap:12px;align-items:center;font-size:14px}
+.lrow .lab{color:#9ea6b4}
+.chip{justify-self:start;font:700 12px var(--mono);color:#ff7a6b;background:rgba(255,122,107,.07);border:1px solid rgba(255,122,107,.3);border-radius:7px;padding:4px 8px;white-space:nowrap}
+.l1 .chip{opacity:.22;filter:blur(.6px)}
+.l2 .chip{opacity:.42;font-size:13px}
+.l3 .chip{opacity:.68;font-size:14px}
+.trk{height:10px;border-radius:5px;background:#252a33;overflow:hidden}
+.trk i{display:block;height:100%;background:#3ee08f;border-radius:5px}
+.lrow b{font:700 15px var(--disp);text-align:right}
+.ergo{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:24px 44px;align-items:start;margin-top:48px}
+.zone{position:absolute;left:0;right:0;display:flex;padding:8px;pointer-events:none}
+.zone span{font:700 13px Inter,system-ui,sans-serif;padding:3px 8px;border-radius:6px}
+.zone.easy{bottom:0;height:40%;align-items:flex-start;background:linear-gradient(to top,rgba(62,224,143,.34),rgba(62,224,143,.08));border-top:2px dashed #3ee08f}
+.zone.easy span{background:#3ee08f;color:#06140d}
+.zone.hard{top:0;height:22%;align-items:flex-end;background:linear-gradient(to bottom,rgba(255,122,107,.3),rgba(255,122,107,.05));border-bottom:2px dashed #ff7a6b}
+.zone.hard span{background:#ff7a6b;color:#1a0806}
+.ergo-cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 32px}
+.meas{margin-top:22px}
+.meas td:nth-child(2){white-space:nowrap}
+@media (max-width:999px){.pgrid,.wide{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:699px){.ergo,.ergo-cols{grid-template-columns:minmax(0,1fr)}.ergo .shot{max-width:260px}}
+@media (max-width:520px){.lrow{grid-template-columns:4.4em minmax(0,1fr) 2.6em}.lrow .chip{display:none}}
+
+/* Testaufgabe */
+.tgrid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px 44px;align-items:start}
+.prep li{margin:8px 0}
+.scen blockquote{margin:0;padding:20px 22px;border-radius:12px;background:var(--app);color:#e9ecf1;font-size:18px;line-height:1.55}
+.scen blockquote code{color:#ff7a6b}
+.tasks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin:36px 0 44px}
+.task{border:1px solid var(--line);border-radius:12px;padding:20px 22px}
+.task.core{border:2px solid var(--mint)}
+.thead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.thead h3{margin:0}
+.tag{font-size:13px;font-weight:600;padding:2px 10px;border-radius:999px;background:var(--panel);color:var(--mut);border:1px solid var(--line)}
+.core .tag{background:var(--mint);color:var(--onmint);border-color:var(--mint)}
+.say{font-size:17px;font-weight:600}
+.task dl{margin:0}
+.task dt{font-size:14px;font-weight:700;color:var(--mut);margin-top:10px}
+.task dd{margin:2px 0 0}
+.obs{min-width:680px}
+.obs td{height:64px}
+.obs td:first-child{font-weight:600}
+.obs td.opt{color:var(--mut);font-size:14px;white-space:nowrap}
+.cols2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 44px;margin-top:40px}
+.qs li{margin:8px 0}
+@media (max-width:799px){.tgrid,.sec-head{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:639px){.tasks,.cols2{grid-template-columns:minmax(0,1fr)}}
+
+/* Umfang, KI */
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:16px;margin-bottom:36px}
+.figs div{border-top:2px solid var(--ink);padding-top:10px}
+.figs b{display:block;font:700 clamp(30px,3.6vw,42px)/1 var(--disp);letter-spacing:-.02em}
+.figs span{font-size:14px;color:var(--mut)}
+.kv{margin:0;display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr)}
+.kv dt,.kv dd{margin:0;padding:10px 0;border-top:1px solid var(--line)}
+.kv dt{font-weight:600;padding-right:16px}
+.stand{margin-top:28px;font-size:14px;color:var(--mut)}
+@media (max-width:899px){.stack900{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:520px){.kv{grid-template-columns:minmax(0,1fr)}.kv dd{border-top:0;padding-top:0}}
+
+/* Vergrößerung */
+#lb{padding:0;border:0;background:transparent;max-width:96vw;max-height:96vh;overflow:visible;color:#e9ecf1}
+#lb::backdrop{background:rgba(8,10,13,.88)}
+#lb img{display:block;max-width:96vw;max-height:84vh;width:auto;height:auto;margin:auto;border-radius:8px}
+#lb p{margin:10px auto 0;font-size:15px;max-width:80ch;text-align:center}
+#lb .x{position:fixed;top:12px;right:12px;width:44px;height:44px;border:0;border-radius:50%;background:#e9ecf1;color:#0f1115;font:700 24px/1 Inter,system-ui,sans-serif;cursor:pointer}
+
+@media print{
+@page{size:A4;margin:12mm 12mm 14mm}
+:root{color-scheme:light}
+body{font-size:13.5px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.band{padding:16px 0 20px;border-top:1px solid #d9dde3}
+.hero{--h-bg:#fff;--h-ink:#121417;--h-mut:#555c67;--h-line:#d9dde3;--h-panel:#f4f6f8;--h-mint:#087d4c;--h-amber:#9a6400;--h-coral:#c0392b;padding-top:0;border-top:0}
+.lead{color:#2a2f36;font-size:14.5px}
+.logo,.btn,.st.goal .n{color:#fff}
+.top nav,.hint,.route-cap{display:none}
+#ki .wrap{break-inside:avoid}
+.top{margin-bottom:10px}
+h1{font-size:32px;margin-bottom:12px}
+.intro{gap:16px}
+.facts div{padding:7px 0}
+.route{margin-top:16px}
+.mobile{break-inside:avoid}
+.pgrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.pcard{padding:14px 16px;font-size:12.5px}
+.test{break-before:page}
+.shot,.state,.task,.pcard,.phase,.wide,.ergo,.lrow,tr,.figs,.prep li{break-inside:avoid}
+h2,h3,h4,.sec-head{break-after:avoid}
+.sec-head{margin-bottom:18px}
+.shots{gap:22px 18px}
+}
+</style>
+</head>
+<body>
+<header class="band hero" id="top">
+<div class="wrap">
+<div class="top">
+<a class="brand" href="#top"><span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></span>FixGG</a>
+<nav aria-label="Abschnitte"><a href="#pfad">Pfad</a><a href="#screens">Screens</a><a href="#zustaende">Zustände</a><a href="#gestaltung">Gestaltung</a><a href="#test">Testaufgabe</a><a href="#ki">KI-Hinweis</a></nav>
+</div>
+<div class="intro">
+<div>
+<h1>Ein Pfad vom Fehlercode zur bewerteten Lösung</h1>
+<p class="lead">FixGG sammelt Lösungen für Fehlercodes aus Gaming und Streaming an einem Ort, und die Community bewertet sie mit Sternen. Der Prototyp macht einen Weg vollständig klickbar: Wer nach einem Windows-Update in Valorant den Fehler <code>VAN 1067</code> bekommt, sucht den Code, vergleicht die Lösungswege, probiert den besten aus und bewertet ihn. Der Test am 10.12. soll klären, ob Nutzer:innen so schnell eine Lösung finden, der sie vertrauen, und ob sie dafür die Bewertungen nutzen.</p>
+</div>
+<dl class="facts">
+<div><dt>Kurs</dt><dd>Interaktionsdesign, BA1 Informatik, TH Nürnberg</dd></div>
+<div><dt>Aufgabe</dt><dd>8: Prototyp erstellen</dd></div>
+<div><dt>UX-Test</dt><dd>Donnerstag, 10.12.2026</dd></div>
+<div><dt>Prototyp</dt><dd><a class="btn" href="https://claude.ai/artifact/GqmzAK5M2tgzGnemwdtoCc" target="_blank" rel="noopener">Prototyp öffnen</a><span class="url">claude.ai/artifact/GqmzAK5M2tgzGnemwdtoCc</span></dd></div>
+</dl>
+</div>
+<ol class="route" aria-label="Testpfad in neun Schritten">
+<li class="phase" style="--n:3"><h3>Suchen</h3><ol>
+<li class="st"><a class="th" href="#s1" tabindex="-1" aria-hidden="true"><img src="img/01-start.jpg" alt="" width="2560" height="1600"></a><b class="n">1</b><strong>Start</strong><span>Suchfeld und häufige Codes</span></li>
+<li class="st"><a class="th" href="#s2" tabindex="-1" aria-hidden="true"><img src="img/02-eingabe.jpg" alt="" width="2560" height="1240"></a><b class="n">2</b><strong>Eingabe</strong><span>tippt <code>VAN 1067</code>, Vorschlag erscheint</span></li>
+<li class="st"><a class="th" href="#s3" tabindex="-1" aria-hidden="true"><img src="img/03-ergebnisse.jpg" alt="" width="2560" height="1600"></a><b class="n">3</b><strong>Ergeb&shy;nisse</strong><span>Treffer zeigt beste Lösung mit ★&nbsp;4,8</span></li>
+</ol></li>
+<li class="phase" style="--n:2"><h3>Vergleichen</h3><ol>
+<li class="st"><a class="th" href="#s4" tabindex="-1" aria-hidden="true"><img src="img/04-problem.jpg" alt="" width="2560" height="1600"></a><b class="n">4</b><strong>Problem</strong><span>Code, Meldung, Ursache</span></li>
+<li class="st key"><a class="th" href="#s5" tabindex="-1" aria-hidden="true"><img src="img/05-loesungswege.jpg" alt="" width="2560" height="1600"></a><b class="n">5</b><strong>Lösungs&shy;wege</strong><span>5 Wege, nach Sternen sortiert</span><em>Hier zeigt sich, ob die Bewertung zählt</em></li>
+</ol></li>
+<li class="phase" style="--n:2"><h3>Ausprobieren</h3><ol>
+<li class="st"><a class="th" href="#s6" tabindex="-1" aria-hidden="true"><img src="img/06-loesung.jpg" alt="" width="2560" height="1600"></a><b class="n">6</b><strong>Lösung</strong><span>Video von ByteBaron, 96&nbsp;% gelöst</span></li>
+<li class="st"><a class="th" href="#s7" tabindex="-1" aria-hidden="true"><img src="img/07-schritte.jpg" alt="" width="2560" height="1600"></a><b class="n">7</b><strong>Schritte</strong><span>abhaken, dann „Jetzt bewerten“</span></li>
+</ol></li>
+<li class="phase" style="--n:2"><h3>Bewerten</h3><ol>
+<li class="st"><a class="th" href="#s8" tabindex="-1" aria-hidden="true"><img src="img/08-bewerten.jpg" alt="" width="1600" height="924"></a><b class="n">8</b><strong>Bewerten</strong><span>Sterne, „Ja, gelöst“, Kommentar</span></li>
+<li class="st goal"><a class="th" href="#s9" tabindex="-1" aria-hidden="true"><img src="img/09-danke.jpg" alt="" width="2560" height="1600"></a><b class="n">9</b><strong>Danke</strong><span>+15 Hilfe-Punkte für ByteBaron</span><em>Ziel erreicht</em></li>
+</ol></li>
+</ol>
+<p class="route-cap">Zielzeit von Start bis zur geöffneten Lösung (1 bis 6): unter 90 Sekunden.</p>
+</div>
+</header>
+
+<main>
+<section class="band" id="idee">
+<div class="wrap idea">
+<div>
+<h2>Lösungen aus vielen Quellen, an einem Ort bewertet</h2>
+<h3>Das Problem</h3>
+<p>Wer beim Spielen oder Streamen eine Fehlermeldung bekommt, sucht quer durch YouTube, Reddit, Foren und Discord-Server. Die Anleitungen sind verstreut, und ob eine taugt, merkt man oft erst nach dem Ausprobieren.</p>
+<h3>Die Idee</h3>
+<p>FixGG ist eine Bibliothek für Problemcodes aus Gaming und Streaming. Zu jedem Problem stehen alle Lösungswege nebeneinander, ob Video, Anleitung oder Forum-Thread. Die Community bewertet sie mit Sternen und sagt, ob sie geholfen haben. So stehen gute Anleitungen oben und Clickbait unten.</p>
+</div>
+<div class="scroll">
+<table class="feat">
+<caption>Funktionen aus dem Konzept und wo sie im Prototyp stecken</caption>
+<thead><tr><th scope="col">Funktion</th><th scope="col">Im Prototyp</th></tr></thead>
+<tbody>
+<tr><td>Suche mit und ohne KI</td><td>Umschalter „Fehlercode &amp; Stichwort“ und „KI-Suche“ auf Start- und Suchseite</td></tr>
+<tr><td>Filter</td><td>Spiel, Problemtyp, Plattform, Format und Mindestbewertung auf der Suchseite, mobil als Bottom Sheet</td></tr>
+<tr><td>Sterne-Bewertung</td><td>Sterne, Zahl der Bewertungen und „%&nbsp;gelöst“ auf jeder Lösung, eigene Bewertung unter jeder Anleitung</td></tr>
+<tr><td>Kommentare</td><td>unter jeder Lösung, mit den Sternen der Schreibenden und „Hat bei mir funktioniert“</td></tr>
+<tr><td>KI-Assistent</td><td>runder Button unten rechts, mobil in der Navigation; kennt die Seite, auf der man gerade ist</td></tr>
+<tr><td>Auszeichnungen und Preise</td><td>Bestenliste mit Monatswertung, Gutscheinen und Abzeichen, dazu Profilseiten</td></tr>
+<tr><td>Werbung</td><td>als „Anzeige“ markierte Flächen in der Seitenleiste und nach dem dritten Treffer</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+
+<section class="band" id="pfad">
+<div class="wrap">
+<div class="sec-head"><h2>Neun Screens, komplett klickbar: der Pfad der Testaufgabe</h2><p>Die Screens in der Reihenfolge, in der Testpersonen sie durchlaufen. <span class="hint">Ein Klick auf ein Bild vergrößert es.</span></p></div>
+<div class="shots">
+<figure class="shot" id="s1"><button class="zoom" type="button"><img src="img/01-start.jpg" alt="Startseite mit großer Überschrift, Suchfeld und schwebenden Fehlercodes" width="2560" height="1600" loading="lazy"></button><figcaption class="step"><b class="num">1</b><span><strong>Start</strong>„Finde die Lösung für deinen Fehlercode“: Das Suchfeld steht im Zentrum, darunter häufig gesuchte Codes. Rechts schweben Fehlercodes in drei Parallax-Ebenen.</span></figcaption></figure>
+<figure class="shot" id="s2"><button class="zoom" type="button"><img src="img/02-eingabe.jpg" alt="Suchfeld mit der Eingabe VAN 1067 und einem passenden Vorschlag" width="2560" height="1240" loading="lazy"></button><figcaption class="step"><b class="num">2</b><span><strong>Eingabe</strong>Schon beim Tippen von <code>VAN 1067</code> schlägt die Suche den passenden Code mit Titel vor. Enter oder ein Klick auf den Vorschlag führt weiter.</span></figcaption></figure>
+<figure class="shot" id="s3"><button class="zoom" type="button"><img src="img/03-ergebnisse.jpg" alt="Suchergebnis mit Filterleiste links und der Trefferkarte für VAN 1067" width="2560" height="1600" loading="lazy"></button><figcaption class="step"><b class="num">3</b><span><strong>Ergebnisse</strong>Die Trefferkarte zeigt Code, Spiel, Problemtyp und schon die beste Lösung mit ★&nbsp;4,8. Links lässt sich nach Spiel, Problemtyp, Plattform, Format und Bewertung filtern.</span></figcaption></figure>
+<figure class="shot" id="s4"><button class="zoom" type="button"><img src="img/04-problem.jpg" alt="Problemseite VAN 1067 mit großem Fehlercode, Fehlermeldung und Ursache" width="2560" height="1600" loading="lazy"></button><figcaption class="step"><b class="num">4</b><span><strong>Problem</strong>Der Code steht groß oben, darunter die genaue Fehlermeldung zum Kopieren, woran man den Fehler erkennt und was ihn meistens auslöst.</span></figcaption></figure>
+<figure class="shot" id="s5"><button class="zoom" type="button"><img src="img/05-loesungswege.jpg" alt="Liste der Lösungswege, sortiert nach Community-Bewertung, mit Rang, Sternen und Prozent gelöst" width="2560" height="1600" loading="lazy"></button><figcaption class="step"><b class="num key">5</b><span><strong>Lösungswege</strong>Fünf Wege, nach Community-Bewertung sortiert. Jede Karte zeigt Rang, Format, Quelle, Autor:in, Sterne, Zahl der Bewertungen und „%&nbsp;gelöst“. Die Clickbait-Lösung steht mit ★&nbsp;1,7 und Warnung auf Platz&nbsp;5.</span></figcaption></figure>
+<figure class="shot" id="s6"><button class="zoom" type="button"><img src="img/06-loesung.jpg" alt="Lösungsseite mit Videovorschau und Bewertungsübersicht" width="2560" height="1600" loading="lazy"></button><figcaption class="step"><b class="num">6</b><span><strong>Lösung</strong>Oben das Wichtigste zur Bewertung: ★&nbsp;4,8 aus 1.204 Bewertungen, 96&nbsp;% gelöst, 11.320-mal geholfen. Das Video ist im Prototyp eine Vorschau.</span></figcaption></figure>
+<figure class="shot" id="s7"><button class="zoom" type="button"><img src="img/07-schritte.jpg" alt="Abgehakte Schritte und die Frage, ob es geklappt hat, mit dem Button Jetzt bewerten" width="2560" height="1600" loading="lazy"></button><figcaption class="step"><b class="num">7</b><span><strong>Schritte</strong>Jeder Schritt lässt sich abhaken. Danach fragt die Seite „Hat es geklappt?“ und springt mit „Jetzt bewerten“ zum Bewertungsbereich.</span></figcaption></figure>
+<figure class="shot" id="s8"><button class="zoom" type="button"><img src="img/08-bewerten.jpg" alt="Bewertungsbereich mit Sternen, der Frage nach dem Erfolg und Kommentarfeld" width="1600" height="924" loading="lazy"></button><figcaption class="step"><b class="num">8</b><span><strong>Bewerten</strong>Sterne wählen, sagen, ob das Problem gelöst ist, und auf Wunsch einen Kommentar schreiben.</span></figcaption></figure>
+<figure class="shot" id="s9"><button class="zoom" type="button"><img src="img/09-danke.jpg" alt="Danke-Meldung mit den vergebenen Sternen und Hilfe-Punkten für den Autor, darunter der eigene Kommentar" width="2560" height="1600" loading="lazy"></button><figcaption class="step"><b class="num goal">9</b><span><strong>Danke</strong>Die Bestätigung zeigt die vergebenen Sterne. Die Anleitung hat jetzt 1.205 Bewertungen, ByteBaron bekommt +15 Hilfe-Punkte, und der eigene Kommentar steht oben in der Liste.</span></figcaption></figure>
+</div>
+</div>
+</section>
+
+<section class="band" id="screens">
+<div class="wrap">
+<div class="sec-head"><h2>Daneben klickbar: KI, Bestenliste, Profile und Handy</h2><p>Diese Screens gehören nicht zum Kernpfad, lassen sich aber vollständig bedienen. Die optionalen Testaufgaben 3 und 4 führen hierher.</p></div>
+<div class="shots two">
+<figure class="shot"><button class="zoom" type="button"><img src="img/12-ki-suche.jpg" alt="KI-Suche mit einer Problembeschreibung, der KI-Antwort und ihren Quellen" width="2560" height="1600" loading="lazy"></button><figcaption><strong>KI-Suche</strong>Das Problem in eigenen Worten statt eines Codes. Die Antwort erklärt die Ursache, fasst die bestbewertete Lösung in drei Schritten zusammen und zeigt ihre Quellen aus der Bibliothek.</figcaption></figure>
+<figure class="shot"><button class="zoom" type="button"><img src="img/13-chat.jpg" alt="Geöffneter KI-Assistent mit Antwort, verlinkter Lösung und Rückfrage zum Antippen" width="2560" height="1600" loading="lazy"></button><figcaption><strong>KI-Assistent</strong>Der Chat knüpft an die Suche an. Auf „Ich habe keine NVIDIA-Grafikkarte“ nennt er die Einstellungen für AMD und Intel und verlinkt eine passende Lösung. Rückfragen lassen sich antippen.</figcaption></figure>
+<figure class="shot"><button class="zoom" type="button"><img src="img/10-bestenliste.jpg" alt="Bestenliste mit Podest, Tabelle, Regeln und Preisen" width="2560" height="1600" loading="lazy"></button><figcaption><strong>Bestenliste</strong>Monats- und Allzeitwertung mit Podest, Gutscheinen für die Plätze 1 bis 3, den Regeln für Hilfe-Punkte und allen Abzeichen.</figcaption></figure>
+<figure class="shot"><button class="zoom" type="button"><img src="img/11-profil.jpg" alt="Profilseite von ByteBaron mit Platzierung, Statistiken und Abzeichen" width="2560" height="1600" loading="lazy"></button><figcaption><strong>Profil</strong>ByteBaron mit Platz im Monat, Zahlen zu Lösungen und Hilfen, Abzeichen und den beliebtesten Lösungen.</figcaption></figure>
+</div>
+<div class="mobile">
+<div>
+<h3>Handy</h3>
+<p>Unter 760&nbsp;px Breite ordnet sich FixGG wie eine App: Navigation unten, Filter als Bottom Sheet, der KI-Assistent im Vollbild. Den Lösungs-Screen mit Daumenzone zeigt der Abschnitt Ergonomie.</p>
+</div>
+<div class="phones">
+<figure class="shot phone"><button class="zoom" type="button"><img src="img/m1-start.jpg" alt="Startseite auf dem Handy" width="780" height="1688" loading="lazy"></button><figcaption><strong>Start</strong>Umschalter und Suchfeld oben, Navigation unten</figcaption></figure>
+<figure class="shot phone"><button class="zoom" type="button"><img src="img/m2-ergebnisse.jpg" alt="Suchergebnis auf dem Handy mit Filter-Button" width="780" height="1688" loading="lazy"></button><figcaption><strong>Ergebnisse</strong>Filter und Sortierung als Buttons über den Treffern</figcaption></figure>
+<figure class="shot phone"><button class="zoom" type="button"><img src="img/m4-bewerten.jpg" alt="Bewertungsbereich auf dem Handy" width="780" height="1688" loading="lazy"></button><figcaption><strong>Bewerten</strong>große Sterne zum Antippen</figcaption></figure>
+<figure class="shot phone"><button class="zoom" type="button"><img src="img/m5-chat.jpg" alt="KI-Assistent im Vollbild auf dem Handy" width="780" height="1688" loading="lazy"></button><figcaption><strong>KI-Assistent</strong>Chat im Vollbild, Eingabe unten</figcaption></figure>
+</div>
+</div>
+</div>
+</section>
+
+<section class="band" id="zustaende">
+<div class="wrap">
+<div class="sec-head"><h2>Alle fünf Zustände des UI Stack sind gestaltet</h2><p>Nicht nur der Idealfall: Es gibt auch leere Seiten, Ladezustände, Seiten mit wenig Inhalt und Fehler. Jeder Zustand sagt, was los ist und wie es weitergeht.</p></div>
+<div class="state">
+<div><h3>Leer <small>Blank</small></h3><p>Die Suchseite ohne Eingabe ist keine weiße Fläche: Sie listet alle Probleme nach Beliebtheit, damit man stöbern kann. Hat eine Lösung noch keine Kommentare, steht dort „Noch keine Kommentare“ mit der Einladung, als Erste:r zu schreiben.</p></div>
+<div class="pics">
+<figure class="shot"><button class="zoom" type="button"><img src="img/z1-leer-start.jpg" alt="Suchseite ohne Eingabe mit allen Problemen nach Beliebtheit" width="2560" height="1600" loading="lazy"></button><figcaption>Suche ohne Eingabe</figcaption></figure>
+<figure class="shot"><button class="zoom" type="button"><img src="img/z1-keine-kommentare.jpg" alt="Kommentarbereich ohne Kommentare mit Aufforderung, den ersten zu schreiben" width="1600" height="842" loading="lazy"></button><figcaption>Lösung ohne Kommentare</figcaption></figure>
+</div>
+</div>
+<div class="state">
+<div><h3>Laden <small>Loading</small></h3><p>Während der Suche stehen graue Skelett-Karten in der Form der späteren Treffer da, damit beim Laden nichts springt. Die KI-Suche dauert etwas länger und sagt, was passiert: „Die KI analysiert dein Problem …“.</p></div>
+<div class="pics">
+<figure class="shot"><button class="zoom" type="button"><img src="img/z2-laden.jpg" alt="Suchseite mit grauen Skelett-Karten während des Ladens" width="2560" height="1600" loading="lazy"></button><figcaption>Skelett-Karten bei der Suche</figcaption></figure>
+<figure class="shot"><button class="zoom" type="button"><img src="img/z2-ki-laden.jpg" alt="KI-Suche beim Laden mit dem Hinweis, dass die KI das Problem analysiert" width="2560" height="1600" loading="lazy"></button><figcaption>KI-Suche beim Laden</figcaption></figure>
+</div>
+</div>
+<div class="state">
+<div><h3>Teilweise <small>Partial</small></h3><p>Kennt die Community erst einen Lösungsweg, sagt die Seite das offen und bittet um weitere: „Bisher kennt die Community erst einen Lösungsweg. Kennst du einen anderen?“</p></div>
+<div class="pics">
+<figure class="shot free"><button class="zoom" type="button"><img src="img/z3-teilweise.jpg" alt="Problemseite mit nur einem Lösungsweg und der Frage nach weiteren" width="1600" height="630" loading="lazy"></button><figcaption>Twitch <code>Error #3000</code> mit nur einem Lösungsweg</figcaption></figure>
+</div>
+</div>
+<div class="state">
+<div><h3>Fehler <small>Error</small></h3><p>Wer ohne Sterne abschickt, liest direkt am Formular „Bitte wähle zuerst 1 bis 5 Sterne.“ Findet die Suche nichts, rät sie, die Schreibweise zu prüfen, und bietet die KI-Suche und den Assistenten an. Für falsche Links gibt es eine eigene Seite, für Abstürze eine Fehlerseite mit „Neu laden“.</p></div>
+<div class="pics">
+<figure class="shot"><button class="zoom" type="button"><img src="img/z4-fehler.jpg" alt="Bewertungsformular mit Fehlermeldung, weil keine Sterne gewählt sind" width="1600" height="982" loading="lazy"></button><figcaption>Bewerten ohne Sterne</figcaption></figure>
+<figure class="shot"><button class="zoom" type="button"><img src="img/z5-keine-treffer.jpg" alt="Suche ohne Treffer mit den Buttons Mit KI-Suche versuchen und KI-Assistent fragen" width="2560" height="1600" loading="lazy"></button><figcaption>Suche ohne Treffer</figcaption></figure>
+</div>
+</div>
+<div class="state">
+<div><h3>Ideal <small>Ideal</small></h3></div>
+<p>Die neun Screens des Pfads zeigen den Idealzustand mit vollständigen Inhalten. Kleine Rückmeldungen gehören dazu: „Kopiert“ nach dem Kopieren einer Fehlermeldung, Hover-Zustände auf allen Karten und die Danke-Meldung nach dem Bewerten.</p>
+</div>
+</div>
+</section>
+
+<section class="band" id="gestaltung">
+<div class="wrap">
+<div class="sec-head"><h2>Die Themen der Vorlesung, angewendet</h2><p>Gestaltgesetze, Blickabfolge, Affordanz, Parallax und Ergonomie, jeweils mit der Stelle im Prototyp, an der man sie sieht.</p></div>
+<div class="pgrid">
+<article class="pcard"><h3>Gestaltgesetze</h3><ul>
+<li><b>Ähnlichkeit:</b> eine Farbe pro Bedeutung. Fehlercodes korallrot in Monospace, Lösungen und Erfolg mintgrün, alles mit KI violett, Sterne gelb.</li>
+<li><b>Nähe:</b> Sterne, Zahl der Bewertungen und „%&nbsp;gelöst“ stehen dicht beieinander und werden als ein Vertrauenssignal gelesen.</li>
+<li><b>Gemeinsame Region:</b> Karten fassen Problem, Lösung oder Kommentar zusammen, die ganze Karte ist klickbar.</li>
+<li><b>Geschlossenheit:</b> Beim Laden zeigen Skelett-Karten nur graue Balken; das Auge ergänzt sie zu Treffern.</li>
+</ul></article>
+<article class="pcard"><h3>Blickabfolge</h3><p>Größe, Kontrast und Position legen fest, was zuerst gelesen wird.</p><ul>
+<li><b>Start:</b> Überschrift → Suchfeld → häufig gesuchte Codes</li>
+<li><b>Problem:</b> großer Code in Koralle → Titel → Fehlermeldung → Lösungswege</li>
+<li><b>Lösungskarte:</b> Rang → Titel → Sterne und „%&nbsp;gelöst“ → Autor:in</li>
+<li>Werbung steht in der Seitenleiste oder nach dem dritten Treffer, nie vor der Lösung.</li>
+</ul></article>
+<article class="pcard"><h3>Affordanz</h3><ul>
+<li>Das breite Suchfeld mit Lupe und Beispiel im Platzhalter lädt zum Tippen ein, der grüne Button zum Abschicken.</li>
+<li>Karten heben sich beim Überfahren an und sind auf der ganzen Fläche klickbar.</li>
+<li>Video-Vorschauen tragen ein Play-Symbol, Schritte ein Kästchen zum Abhaken.</li>
+<li>Sterne füllen sich beim Überfahren, neben Fehlermeldungen steht „Kopieren“.</li>
+</ul></article>
+</div>
+<div class="wide">
+<figure class="shot free"><button class="zoom" type="button"><img src="img/p-parallax.jpg" alt="Startseite nach dem Scrollen: Fehlercodes in drei Ebenen haben sich unterschiedlich weit bewegt" width="2560" height="1040" loading="lazy"></button><figcaption>Startseite nach 220&nbsp;px Scrollen, Maus am rechten Rand: Die drei Ebenen haben sich unterschiedlich weit bewegt.</figcaption></figure>
+<div>
+<h3>Parallax</h3>
+<p>Hinter dem Suchbereich schweben echte Fehlercodes in drei Ebenen. Beim Scrollen bewegen sie sich mit 0,35, 0,7 und 1,0 der Geschwindigkeit, bei Mausbewegung verschieben sich die vorderen Ebenen stärker. Hintere Codes sind kleiner, blasser und leicht unscharf, so entsteht die Tiefe im Kopf.</p>
+<div class="layers" role="img" aria-label="Drei Ebenen: hinten 0,35, Mitte 0,7, vorne 1,0 der Scrollgeschwindigkeit">
+<div class="lrow l1"><span class="lab">Hinten</span><span class="chip">VAN 9003</span><span class="trk"><i style="width:35%"></i></span><b>0,35</b></div>
+<div class="lrow l2"><span class="lab">Mitte</span><span class="chip">LS-0013</span><span class="trk"><i style="width:70%"></i></span><b>0,7</b></div>
+<div class="lrow l3"><span class="lab">Vorne</span><span class="chip">CE-108255-1</span><span class="trk"><i style="width:100%"></i></span><b>1,0</b></div>
+</div>
+<p class="small mut" style="margin-top:12px">Wer „Bewegung reduzieren“ eingestellt hat, sieht die Codes still. Auf schmalen Bildschirmen fallen sie weg, damit das Suchfeld frei bleibt.</p>
+</div>
+</div>
+<div class="ergo">
+<figure class="shot phone"><button class="zoom" type="button"><img src="img/m3-loesung.jpg" alt="Lösungsseite auf dem Handy mit der Leiste Lösung bewerten über der Navigation" width="780" height="1688" loading="lazy"><span class="zone hard"><span>schwer erreichbar</span></span><span class="zone easy"><span>Daumenzone</span></span></button><figcaption>Lösung auf dem Handy: Bewerten-Leiste und Navigation liegen im Daumenbereich.</figcaption></figure>
+<div>
+<h3>Ergonomie</h3>
+<p>Was oft gebraucht wird, liegt dort, wo der Daumen ohnehin ist. Oben steht nur, was man liest.</p>
+<div class="ergo-cols">
+<div><h4>Handy</h4><ul>
+<li>Navigation unten: Start, Suche, KI-Assistent, Bestenliste</li>
+<li>„Lösung bewerten“ als Leiste über der Navigation, bis der Bewertungsbereich sichtbar ist</li>
+<li>Filter öffnen sich als Bottom Sheet von unten</li>
+<li>Der Chat füllt den Bildschirm, das Eingabefeld sitzt unten</li>
+<li>Wichtige Tippziele mindestens 44&nbsp;px hoch</li>
+</ul></div>
+<div><h4>Desktop und Tastatur</h4><ul>
+<li>Enter startet die Suche, Esc schließt Vorschläge und Chat</li>
+<li>Skip-Link zum Inhalt und sichtbarer Fokusrahmen</li>
+<li>Detailseiten zweispaltig: Inhalt links, Zusatzinfos rechts; unter 1024&nbsp;px einspaltig</li>
+</ul></div>
+</div>
+<div class="scroll meas">
+<table>
+<caption>Im Prototyp gemessen, Handy mit 390&nbsp;px Breite</caption>
+<thead><tr><th scope="col">Element</th><th scope="col">Größe</th><th scope="col">Lage</th></tr></thead>
+<tbody>
+<tr><td>Navigation, vier Ziele</td><td>je 98 × 63&nbsp;px</td><td>unterer Rand</td></tr>
+<tr><td>„Lösung bewerten“</td><td>44&nbsp;px hoch</td><td>über der Navigation</td></tr>
+<tr><td>Sterne beim Bewerten</td><td>je 50 × 50&nbsp;px</td><td>Bewertungsbereich</td></tr>
+<tr><td>„Ja, gelöst“</td><td>46&nbsp;px hoch</td><td>Bewertungsbereich</td></tr>
+<tr><td>Filter und Sortierung</td><td>44&nbsp;px hoch</td><td>über den Treffern</td></tr>
+<tr><td>Eingabe im KI-Assistenten</td><td>46&nbsp;px hoch</td><td>unterer Rand</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<section class="band test" id="test">
+<div class="wrap">
+<div class="sec-head"><h2>Testaufgabe für den UX-Test am 10.12.</h2><p>Leitfrage: Finden Nutzer:innen schnell eine vertrauenswürdige Lösung für ihren Fehlercode, und nutzen sie dafür die Bewertungen? Die Aufgaben 1 und 2 sind der Kern, 3 und 4 kommen dazu, wenn Zeit bleibt.</p></div>
+<div class="tgrid">
+<div><h3>Vorbereitung</h3><ol class="prep">
+<li>Prototyp am Laptop im Browser öffnen, Fenster maximiert.</li>
+<li>Vor jeder Testperson ganz unten im Footer „Prototyp zurücksetzen“ klicken. Das löscht Bewertungen, Kommentare und Suchen.</li>
+<li>Die Testperson bitten, laut zu denken. Nicht helfen und nichts erklären; erst nach 60 Sekunden Stillstand einen kleinen Hinweis geben und ihn notieren.</li>
+<li>Die Zeit ab dem Ende des Vorlesens messen.</li>
+<li>Manche Buttons melden „… ist im Prototyp nicht umgesetzt“. Das ist gewollt; notieren, wonach gesucht wurde.</li>
+</ol></div>
+<div class="scen"><h3>Szenario zum Vorlesen</h3><blockquote>„Du willst heute Abend mit Freunden Valorant spielen. Seit dem letzten Windows-Update startet das Spiel nicht mehr, stattdessen kommt die Meldung <code>VAN 1067</code>. Du hast FixGG im Browser geöffnet.“</blockquote></div>
+</div>
+<div class="tasks">
+<article class="task core"><div class="thead"><h3>Aufgabe 1</h3><span class="tag">Kernaufgabe</span></div>
+<p class="say">„Finde eine Lösung für dein Problem, der du vertrauen würdest, und öffne sie.“</p>
+<dl><dt>Geschafft, wenn</dt><dd>die Problemseite <code>VAN 1067</code> erreicht und eine gut bewertete Lösung geöffnet ist, am besten Platz 1 (Video von ByteBaron, ★&nbsp;4,8). Die Clickbait-Lösung auf Platz 5 (★&nbsp;1,7, mit Warnung) zählt nicht. Ziel: unter 90 Sekunden.</dd>
+<dt>Darauf achten</dt><dd>Wird der Code getippt oder gestöbert? Schaut die Person auf Sterne, Zahl der Bewertungen und „%&nbsp;gelöst“? Bemerkt sie die Warnung?</dd></dl></article>
+<article class="task core"><div class="thead"><h3>Aufgabe 2</h3><span class="tag">Kernaufgabe</span></div>
+<p class="say">„Stell dir vor, die Anleitung hat funktioniert. Sag der Community, wie gut sie war.“</p>
+<dl><dt>Geschafft, wenn</dt><dd>Sterne vergeben, „Ja, gelöst“ gewählt und abgeschickt sind und die Danke-Meldung erscheint. Ein Kommentar ist freiwillig.</dd>
+<dt>Darauf achten</dt><dd>Wie wird der Bewertungsbereich gefunden: über „Jetzt bewerten“ nach den Schritten, den Button oben oder durch Scrollen? Was passiert, wenn die Sterne fehlen?</dd></dl></article>
+<article class="task"><div class="thead"><h3>Aufgabe 3</h3><span class="tag">optional, KI</span></div>
+<p class="say">„Ein Freund streamt auf Twitch. Sein Stream ruckelt, obwohl sein Internet schnell ist, eine Fehlermeldung hat er nicht. Finde heraus, woran es liegen könnte.“</p>
+<dl><dt>Geschafft, wenn</dt><dd>über die KI-Suche oder den KI-Assistenten <code>Encoding overloaded!</code> gefunden und die Lösung „Auf Hardware-Encoder umstellen“ (★&nbsp;4,8) geöffnet ist.</dd>
+<dt>Darauf achten</dt><dd>Wird die KI-Suche ohne Hinweis entdeckt? Vertraut die Person der Antwort, schaut sie auf die Quellen?</dd></dl></article>
+<article class="task"><div class="thead"><h3>Aufgabe 4</h3><span class="tag">optional, Anreiz</span></div>
+<p class="say">„Wer hat diesen Monat am meisten geholfen, und was gibt es zu gewinnen?“</p>
+<dl><dt>Geschafft, wenn</dt><dd>die Bestenliste gefunden ist. Antwort: ByteBaron; Gutscheine über 150&nbsp;€, 75&nbsp;€ und 50&nbsp;€ für die Plätze 1 bis 3.</dd>
+<dt>Darauf achten</dt><dd>Ist der Weg zur Bestenliste klar? Wie wirken Preise und Abzeichen auf die Person?</dd></dl></article>
+</div>
+<h3>Beobachtungsbogen</h3>
+<div class="scroll">
+<table class="obs">
+<thead><tr><th scope="col">Aufgabe</th><th scope="col">Geschafft?</th><th scope="col">Zeit</th><th scope="col">Wie leicht? (1–7)</th><th scope="col">Umwege, Zögern, Zitate</th></tr></thead>
+<tbody>
+<tr><td>1 Lösung finden</td><td class="opt">ja / mit Hilfe / nein</td><td></td><td></td><td></td></tr>
+<tr><td>2 Bewerten</td><td class="opt">ja / mit Hilfe / nein</td><td></td><td></td><td></td></tr>
+<tr><td>3 KI (optional)</td><td class="opt">ja / mit Hilfe / nein</td><td></td><td></td><td></td></tr>
+<tr><td>4 Bestenliste (optional)</td><td class="opt">ja / mit Hilfe / nein</td><td></td><td></td><td></td></tr>
+</tbody>
+</table>
+</div>
+<p class="small mut" style="margin-top:10px">„Wie leicht?“ direkt nach jeder Aufgabe fragen: 1 = sehr schwer, 7 = sehr leicht.</p>
+<div class="cols2">
+<div><h3>Nachfragen nach dem Test</h3><ol class="qs">
+<li>Woran hast du erkannt, welcher Lösung du vertrauen kannst?</li>
+<li>Was hat dich irritiert oder aufgehalten?</li>
+<li>Wie hast du die Werbung wahrgenommen?</li>
+<li>Würdest du selbst Lösungen teilen? Was würde dich motivieren: Punkte, Preise, Abzeichen?</li>
+<li>Wie sehr würdest du den Antworten der KI vertrauen? (1 = gar nicht, 5 = voll)</li>
+</ol></div>
+<div><h3>Offene Fragen, die der Test beantworten soll</h3><ul class="qs">
+<li>Reichen Sterne, Zahl der Bewertungen und „%&nbsp;gelöst“, um gute von schlechten Anleitungen zu unterscheiden?</li>
+<li>Wird die Warnung bei der Clickbait-Lösung gesehen und verstanden?</li>
+<li>Suchen Leute lieber mit dem Code, oder beschreiben sie ihr Problem?</li>
+<li>Wird der Bewertungsbereich am Ende der Anleitung gefunden, und bewerten Leute freiwillig?</li>
+<li>Stört die Werbung, obwohl sie markiert und vom Inhalt getrennt ist?</li>
+<li>Motivieren Bestenliste und Preise dazu, eigene Lösungen zu teilen?</li>
+</ul></div>
+</div>
+</div>
+</section>
+
+<section class="band" id="umfang">
+<div class="wrap">
+<div class="sec-head"><h2>Was funktioniert und was nur angedeutet ist</h2><p>Der Pfad ist vollständig, drumherum ist mehr klickbar als nötig. Wo eine Funktion fehlt, sagt der Prototyp das, statt ins Leere zu führen.</p></div>
+<div class="figs">
+<div><b>9</b><span>Screens im Testpfad</span></div>
+<div><b>22</b><span>Probleme aus 14 Spielen und Programmen</span></div>
+<div><b>52</b><span>Lösungswege</span></div>
+<div><b>34</b><span>Kommentare</span></div>
+<div><b>12</b><span>Profile von Helfer:innen</span></div>
+</div>
+<div class="cols2" style="margin-top:0">
+<div><h3>Klickbar umgesetzt</h3><ul>
+<li>Suche mit Vorschlägen, KI-Suche, Filter und Sortierung</li>
+<li>Problemseiten mit allen Lösungswegen, sortierbar nach Bewertung, Hilfen und Datum</li>
+<li>Lösungsseiten mit Videovorschau, Schritten zum Abhaken, Bewertung und Kommentaren</li>
+<li>KI-Assistent mit vorbereiteten Antworten und Rückfragen</li>
+<li>Bestenliste für Monat und Allzeit, Preise, Abzeichen, Profile</li>
+<li>Leere, ladende, teilweise und fehlerhafte Zustände, Handy-Layout</li>
+<li>„Prototyp zurücksetzen“ im Footer für den nächsten Test</li>
+</ul></div>
+<div><h3>Nur angedeutet</h3><p class="mut">Diese Buttons zeigen den Hinweis „… ist im Prototyp nicht umgesetzt“:</p><ul>
+<li>Eigene Lösung teilen</li>
+<li>Anmeldung und eigenes Profil</li>
+<li>Kommentar melden</li>
+<li>Frage an die Community stellen</li>
+<li>Original auf YouTube oder Reddit öffnen</li>
+</ul><p class="mut" style="margin-top:12px">Videos laufen nur als Vorschau ohne echten Inhalt.</p></div>
+</div>
+</div>
+</section>
+
+<section class="band" id="ki">
+<div class="wrap">
+<div class="sec-head"><h2>KI-Hinweis und Technik</h2><p>Laut Aufgabenstellung: falls KI-gestützt, kurz vermerken, womit.</p></div>
+<div class="cols2 stack900" style="margin-top:0">
+<div><h3>KI-Hinweis</h3><dl class="kv">
+<dt>Idee und Funktionen</dt><dd>eigenes Konzept: Bibliothek für Problemcodes, Suche mit und ohne KI, Filter, Sterne, Kommentare, KI-Assistent, Preise, Werbung</dd>
+<dt>Mit KI erstellt</dt><dd>mit Claude Code (Anthropic): Programmierung, Beispielinhalte, Screenshots, Testaufgabe und diese Übersicht</dd>
+<dt>KI im Prototyp</dt><dd>simuliert: Suche und Assistent antworten nach festen Regeln mit vorbereiteten Texten, eine echte KI ist nicht angebunden</dd>
+<dt>Inhalte</dt><dd>Personen, Bewertungen, Kommentare und Anzeigen sind erfunden, die Fehlercodes echten Spielen nachempfunden</dd>
+</dl></div>
+<div><h3>Technik</h3><dl class="kv">
+<dt>Aufbau</dt><dd>React 19 und TypeScript, mit Vite zu einer einzigen HTML-Datei gebaut</dd>
+<dt>Läuft</dt><dd>im Browser ohne Server, am Laptop und auf dem Handy</dd>
+<dt>Daten</dt><dd>nur im Arbeitsspeicher: Neu laden oder „Prototyp zurücksetzen“ stellt den Anfangszustand her</dd>
+<dt>Bedienung</dt><dd>per Maus, Touch und Tastatur; „Bewegung reduzieren“ wird beachtet</dd>
+</dl></div>
+</div>
+<p class="stand">Stand: 09.12.2026</p>
+</div>
+</section>
+</main>
+
+<dialog id="lb" aria-label="Screen vergrößert"><button class="x" type="button" aria-label="Schließen">×</button><img src="" alt=""><p></p></dialog>
+<script>
+{
+const lb = document.getElementById('lb');
+const li = lb.querySelector('img');
+const lc = lb.querySelector('p');
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('.zoom');
+  if (b) {
+    const im = b.querySelector('img');
+    li.src = im.currentSrc || im.src;
+    li.alt = im.alt;
+    const cap = b.closest('figure')?.querySelector('figcaption');
+    let text = im.alt;
+    if (cap) {
+      const c = cap.cloneNode(true);
+      c.querySelectorAll('.num').forEach((n) => n.remove());
+      const st = c.querySelector('strong');
+      const title = st ? st.textContent.trim() : '';
+      if (st) st.remove();
+      const rest = c.textContent.replace(/\s+/g, ' ').trim();
+      text = title ? title + ': ' + rest : rest;
+    }
+    lc.textContent = text;
+    lb.showModal();
+    return;
+  }
+  if (e.target === lb || e.target.closest('#lb .x')) lb.close();
+});
+}
+</script>
+</body>
+</html>
