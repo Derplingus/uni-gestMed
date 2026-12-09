@@ -12,12 +12,12 @@ Interaktionsdesign, BA1 Informatik, TH Nürnberg · UX-Test am 10.12.2026
 | [`abgabe/index.html`](abgabe/index.html) | Übersicht: Pfad, Screens, Zustände, Gestaltung, Testaufgabe, KI-Hinweis |
 | [`abgabe/FixGG-Abgabe-Aufgabe-8.pdf`](abgabe/FixGG-Abgabe-Aufgabe-8.pdf) | dieselbe Übersicht als PDF (16 Seiten A4) |
 
-GitHub zeigt HTML-Dateien nur als Quelltext. Zum Ansehen über **Code → Download ZIP** herunterladen, entpacken und die Datei im Browser öffnen. Die Übersicht braucht dabei die Ordner `img/` und `fonts/` neben sich.
+Online ansehen (GitHub Pages):
 
-Online-Versionen (nur sichtbar, wenn sie geteilt sind):
+- Prototyp: https://derplingus.github.io/uni-gestMed/
+- Übersicht: https://derplingus.github.io/uni-gestMed/aufgabe-08-fixgg/abgabe/
 
-- Prototyp: https://claude.ai/artifact/GqmzAK5M2tgzGnemwdtoCc
-- Übersicht: https://claude.ai/artifact/X3h3zTJ7oChyjoN8Hn6Fhb
+Offline: über **Code → Download ZIP** herunterladen, entpacken und die Datei im Browser öffnen. Die Übersicht braucht dabei die Ordner `img/` und `fonts/` neben sich.
 
 ## Der Test-Pfad
 

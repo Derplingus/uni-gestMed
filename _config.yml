@@ -1,0 +1,11 @@
+# Einstellungen für GitHub Pages.
+# Der Vite-Quellcode läuft nur mit dem Entwicklungsserver. Veröffentlicht würde er auf
+# /aufgabe-08-fixgg/ dauerhaft „FixGG wird geladen …“ zeigen. Deshalb bleibt er draußen;
+# online sind nur die Startseite (index.html), die READMEs und die Abgabe-Dateien.
+exclude:
+  - aufgabe-08-fixgg/index.html
+  - aufgabe-08-fixgg/src
+  - aufgabe-08-fixgg/package.json
+  - aufgabe-08-fixgg/package-lock.json
+  - aufgabe-08-fixgg/tsconfig.json
+  - aufgabe-08-fixgg/vite.config.ts
